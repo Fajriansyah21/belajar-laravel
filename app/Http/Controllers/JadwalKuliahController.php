@@ -6,7 +6,7 @@ use App\Models\Dosen;
 use App\Models\JadwalKuliah;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Collection;
-use Illuminate\Http\Response;
+use Symfony\Component\HttpFoundation\Response;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Exports\GenericTableExport;
 use App\Models\LampiranJadwal;
