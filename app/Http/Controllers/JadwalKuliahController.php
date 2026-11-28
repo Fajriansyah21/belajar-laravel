@@ -4,6 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Dosen;
 use App\Models\JadwalKuliah;
+use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Collection;
+use Illuminate\Http\Response;
+use Barryvdh\DomPDF\Facade\Pdf;
+use App\Exports\GenericTableExport;
 use App\Models\LampiranJadwal;
 use App\Models\Kelas;
 use App\Models\MataKuliah;
@@ -434,4 +439,56 @@ class JadwalKuliahController extends Controller
             ->route('jadwal-kuliah.index')
             ->with('success', 'Jadwal kuliah berhasil dihapus.');
     }
+
+    private const EXPORT_HEADINGS = ['No', 'Kelas', 'Mata Kuliah', 'SKS', 'Dosen', 'Ruangan', 'Hari', 'Jam'];
+
+    public function exportPdf(): Response
+    {
+        $jadwal = $this->jadwalUntukExport();
+
+        return Pdf::loadView('exports.table', [
+            'title' => 'Data Jadwal Kuliah',
+            'subtitle' => $jadwal->count().' jadwal',
+            'headings' => self::EXPORT_HEADINGS,
+            'rows' => $this->jadwalRows($jadwal),
+            'printedBy' => auth()->user()->name,
+        ])->setPaper('a4', 'landscape')->download('data-jadwal-kuliah.pdf');
+    }
+
+    public function exportExcel(): Response
+    {
+        $jadwal = $this->jadwalUntukExport();
+
+        return Excel::download(
+            new GenericTableExport(self::EXPORT_HEADINGS, $this->jadwalRows($jadwal)),
+            'data-jadwal-kuliah.xlsx'
+        );
+    }
+
+    private function jadwalUntukExport(): Collection
+    {
+        return JadwalKuliah::with(['kelas', 'mataKuliah', 'dosen', 'ruangan'])
+            ->get()
+            ->sortBy(fn (JadwalKuliah $item) => [
+                $item->kelas->nama_kelas ?? '',
+                array_search($item->hari, JadwalKuliah::HARI, true),
+                substr($item->jam_mulai, 0, 5),
+            ])
+            ->values();
+    }
+
+    private function jadwalRows(Collection $jadwal): array
+    {
+        return $jadwal->map(fn (JadwalKuliah $item, int $index) => [
+            $index + 1,
+            $item->kelas->nama_kelas ?? '-',
+            $item->mataKuliah->nama_mata_kuliah ?? '-',
+            $item->mataKuliah->sks ?? '-',
+            $item->dosen->nama ?? '-',
+            $item->ruangan ? $item->ruangan->nama.' ('.$item->ruangan->kode_ruangan.')' : '-',
+            $item->hari,
+            substr($item->jam_mulai, 0, 5).' - '.substr($item->jam_selesai, 0, 5),
+        ])->all();
+    }
+
 }
