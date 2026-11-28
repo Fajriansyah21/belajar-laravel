@@ -32,17 +32,16 @@ Package yang ditambahkan pada `composer.json`:
 - `barryvdh/laravel-dompdf:^3.1`
 - `maatwebsite/excel:^3.1`
 
-**Catatan dependency lock:** `composer.lock` belum diperbarui karena penyelesaian dependency Composer membutuhkan environment Composer yang dapat mengakses Packagist. Sebelum menjalankan project, jalankan:
+Dependency telah diselesaikan menggunakan Composer dan `composer.lock` sudah diperbarui.
+
+Untuk memasang dependency di lingkungan lain, jalankan:
 
 ```powershell
-composer update barryvdh/laravel-dompdf maatwebsite/excel --with-dependencies
-```
+composer install
 
-Perintah tersebut akan menyelaraskan `composer.lock` dan memasang package di lingkungan lokal. Jangan menjalankan `composer install` sebelum lock file diselaraskan dengan `composer.json`.
+Validasi dilakukan menggunakan PHP 8.3.37.
 
-## Verifikasi lokal
-
-Setelah dependency terpasang:
+Perintah yang digunakan:
 
 ```powershell
 php artisan package:discover --ansi
@@ -53,7 +52,14 @@ php artisan test --filter=ExportTest
 php artisan test
 ```
 
-Belum ada hasil runtime yang diklaim dari branch ini. Feature test telah ditambahkan, tetapi perlu dijalankan di project lokal.
+Hasil pengujian lokal:
+
+- `ExportTest`: 10 test passed, 25 assertions.
+- Seluruh test suite: 21 test passed, 58 assertions.
+
+Migration pembuatan tabel mahasiswa juga dipulihkan agar membuat tabel `mahasiswa` pada database pengujian SQLite. Test halaman utama disesuaikan untuk memvalidasi redirect ke halaman login.
+
+Hasil ini merupakan validasi automated test lokal. Pengujian manual melalui browser dan screenshot bukti masih perlu dilengkapi.
 
 ## Screenshot yang perlu diambil
 
