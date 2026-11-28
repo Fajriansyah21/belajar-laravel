@@ -4,6 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Kelas;
 use App\Models\Mahasiswa;
+use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Collection;
+use Illuminate\Http\Response;
+use Barryvdh\DomPDF\Facade\Pdf;
+use App\Models\JadwalKuliah;
+use App\Exports\GenericTableExport;
 use App\Services\ImageUploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -148,4 +155,84 @@ class MahasiswaController extends Controller
             ->route('mahasiswa.index')
             ->with('success', 'Data mahasiswa berhasil dihapus.');
     }
+
+    private const EXPORT_HEADINGS = ['No', 'NIM', 'Nama', 'Jurusan', 'Angkatan', 'Email', 'Kelas'];
+
+    public function exportPdf(): Response
+    {
+        $mahasiswa = Mahasiswa::with('kelas')->orderBy('id')->get();
+
+        return Pdf::loadView('exports.table', [
+            'title' => 'Data Mahasiswa',
+            'subtitle' => $mahasiswa->count().' mahasiswa',
+            'headings' => self::EXPORT_HEADINGS,
+            'rows' => $this->mahasiswaRows($mahasiswa),
+            'printedBy' => auth()->user()->name,
+        ])->setPaper('a4', 'landscape')->download('data-mahasiswa.pdf');
+    }
+
+    public function exportExcel(): Response
+    {
+        $mahasiswa = Mahasiswa::with('kelas')->orderBy('id')->get();
+
+        return Excel::download(
+            new GenericTableExport(self::EXPORT_HEADINGS, $this->mahasiswaRows($mahasiswa)),
+            'data-mahasiswa.xlsx'
+        );
+    }
+
+    public function kartu(Mahasiswa $mahasiswa): Response
+    {
+        $mahasiswa->load('kelas');
+
+        return Pdf::loadView('exports.kartu-mahasiswa', [
+            'mahasiswa' => $mahasiswa,
+            'fotoDataUri' => $this->fotoDataUri($mahasiswa->foto),
+        ])->setPaper([0, 0, 242.65, 153.07], 'portrait')
+            ->download('kartu-mahasiswa-'.$mahasiswa->nim.'.pdf');
+    }
+
+    public function mahasiswaJadwal(Mahasiswa $mahasiswa): Response
+    {
+        $mahasiswa->load('kelas');
+        $jadwal = JadwalKuliah::with(['mataKuliah', 'dosen', 'ruangan'])
+            ->where('kelas_id', $mahasiswa->kelas_id)
+            ->get()
+            ->sortBy(fn (JadwalKuliah $item) => [
+                array_search($item->hari, JadwalKuliah::HARI, true),
+                substr($item->jam_mulai, 0, 5),
+            ])
+            ->values();
+
+        return Pdf::loadView('exports.mahasiswa-jadwal', compact('mahasiswa', 'jadwal'))
+            ->setPaper('a4', 'portrait')
+            ->download('jadwal-mahasiswa-'.$mahasiswa->nim.'.pdf');
+    }
+
+    private function mahasiswaRows(Collection $mahasiswa): array
+    {
+        return $mahasiswa->values()
+            ->map(fn (Mahasiswa $item, int $index) => [
+                $index + 1,
+                $item->nim,
+                $item->nama,
+                $item->jurusan,
+                $item->angkatan,
+                $item->email ?? '-',
+                $item->kelas->nama_kelas ?? '-',
+            ])
+            ->all();
+    }
+
+    private function fotoDataUri(?string $foto): ?string
+    {
+        if (! $foto || ! Storage::disk('public')->exists($foto)) {
+            return null;
+        }
+
+        $mime = Storage::disk('public')->mimeType($foto) ?: 'image/webp';
+
+        return 'data:'.$mime.';base64,'.base64_encode(Storage::disk('public')->get($foto));
+    }
+
 }
