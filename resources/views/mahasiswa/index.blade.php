@@ -22,6 +22,11 @@
                 + Tambah Mahasiswa
             </a>
         @endcan
+    
+        @role('admin')
+            <a href="{{ route('mahasiswa.export-pdf') }}" class="btn">Export PDF</a>
+            <a href="{{ route('mahasiswa.export-excel') }}" class="btn">Export Excel</a>
+        @endrole
     </div>
 
 
@@ -67,6 +72,10 @@
 
                     <td>
                         <div class="action-buttons">
+                            @role('admin')
+                                <a href="{{ route('mahasiswa.kartu', $mhs) }}" class="btn">Kartu</a>
+                                <a href="{{ route('mahasiswa.jadwal', $mhs) }}" class="btn">Jadwal</a>
+                            @endrole
                             @can('mahasiswa.edit')
                                 <a href="{{ route('mahasiswa.edit', $mhs->id) }}" class="btn">
                                     Ubah
