@@ -31,4 +31,9 @@ return [
         'permission' => 'menu-jadwal-kuliah',
         'route' => 'jadwal-kuliah.index',
     ],
+    'krs' => [
+        'label' => 'KRS',
+        'permission' => 'menu-krs',
+        'route' => 'krs.index',
+    ],
 ];
