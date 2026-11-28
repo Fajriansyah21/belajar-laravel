@@ -7,7 +7,7 @@ use App\Models\Mahasiswa;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Collection;
-use Illuminate\Http\Response;
+use Symfony\Component\HttpFoundation\Response;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\JadwalKuliah;
 use App\Exports\GenericTableExport;
