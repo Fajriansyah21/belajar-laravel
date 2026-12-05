@@ -95,11 +95,21 @@ class VerifikasiPendaftaranTest extends TestCase
         $admin = $this->admin();
         $waiting = $this->pendaftar();
         $otherUser = User::factory()->create();
-        $kelas = Kelas::first();
-        $approved = $this->pendaftar([
+        $approved = PendaftaranMahasiswa::create([
             'user_id' => $otherUser->id,
+            'kelas_id' => $waiting->kelas_id,
             'nomor_pendaftaran' => 'PMB-2026-APPROVED',
+            'nama_lengkap' => 'Dewi Anggraini',
             'nik' => '3201010101010003',
+            'tempat_lahir' => 'Purwakarta',
+            'tanggal_lahir' => '2005-02-02',
+            'jenis_kelamin' => 'Perempuan',
+            'no_hp' => '081234567890',
+            'alamat' => 'Purwakarta',
+            'asal_sekolah' => 'SMA Negeri 2',
+            'tahun_lulus' => 2024,
+            'program_studi' => 'Application Software Engineering',
+            'jenjang' => 'D3',
             'status' => 'disetujui',
         ]);
 
