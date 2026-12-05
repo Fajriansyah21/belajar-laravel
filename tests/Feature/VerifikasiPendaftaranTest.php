@@ -16,9 +16,9 @@ class VerifikasiPendaftaranTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        \\Spatie\\Permission\\Models\\Role::firstOrCreate(['name'=>'admin','guard_name'=>'web']);
-        \\Spatie\\Permission\\Models\\Role::firstOrCreate(['name'=>'mahasiswa','guard_name'=>'web']);
-        \\Spatie\\Permission\\Models\\Permission::firstOrCreate(['name'=>'menu-pendaftaran','guard_name'=>'web']);
+        \Spatie\Permission\Models\Role::firstOrCreate(['name'=>'admin','guard_name'=>'web']);
+        \Spatie\Permission\Models\Role::firstOrCreate(['name'=>'mahasiswa','guard_name'=>'web']);
+        \Spatie\Permission\Models\Permission::firstOrCreate(['name'=>'menu-pendaftaran','guard_name'=>'web']);
     }
 
     private function admin(): User
