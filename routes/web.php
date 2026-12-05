@@ -27,6 +27,24 @@ Route::post('/logout', [AuthController::class, 'logout'])
 
 Route::middleware('auth')->group(function () {
 
+
+    // Export dokumen akademik.
+    Route::middleware('permission:menu-mahasiswa')->group(function () {
+        Route::middleware('role:admin')->group(function () {
+            Route::get('mahasiswa/export/pdf', [MahasiswaController::class, 'exportPdf'])->name('mahasiswa.export-pdf');
+            Route::get('mahasiswa/export/excel', [MahasiswaController::class, 'exportExcel'])->name('mahasiswa.export-excel');
+            Route::get('mahasiswa/{mahasiswa}/kartu', [MahasiswaController::class, 'kartu'])->name('mahasiswa.kartu');
+            Route::get('mahasiswa/{mahasiswa}/jadwal', [MahasiswaController::class, 'mahasiswaJadwal'])->name('mahasiswa.jadwal');
+        });
+    });
+
+    Route::middleware('permission:menu-jadwal-kuliah')->group(function () {
+        Route::middleware('role:admin')->group(function () {
+            Route::get('jadwal-kuliah/export/pdf', [JadwalKuliahController::class, 'exportPdf'])->name('jadwal-kuliah.export-pdf');
+            Route::get('jadwal-kuliah/export/excel', [JadwalKuliahController::class, 'exportExcel'])->name('jadwal-kuliah.export-excel');
+        });
+    });
+
     // CRUD Mahasiswa
     Route::middleware('permission:menu-mahasiswa')->group(function () {
         Route::resource('mahasiswa', MahasiswaController::class)
@@ -149,6 +167,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:menu-krs')->group(function () {
         Route::get('krs', [KrsController::class, 'index'])->name('krs.index');
         Route::post('krs', [KrsController::class, 'store'])->name('krs.store');
+        Route::get('krs/cetak', [KrsController::class, 'cetak'])->name('krs.cetak');
         Route::delete('krs', [KrsController::class, 'clear'])->name('krs.clear');
         Route::post('krs/{mataKuliah}', [KrsController::class, 'add'])->name('krs.add');
         Route::delete('krs/{mataKuliah}', [KrsController::class, 'remove'])->name('krs.remove');
