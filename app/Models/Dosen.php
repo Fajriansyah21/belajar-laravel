@@ -12,7 +12,6 @@ class Dosen extends Model
 
     protected $table = 'dosen';
 
-
     protected $fillable = [
         'nidn',
         'nama',
@@ -20,7 +19,15 @@ class Dosen extends Model
         'email',
         'no_telepon',
         'foto',
+        'foto_thumbnail',
     ];
+
+    public function getFotoThumbnailUrlAttribute(): ?string
+    {
+        return $this->foto_thumbnail
+            ? Storage::disk('public')->url($this->foto_thumbnail)
+            : $this->foto_url;
+    }
 
     public function getFotoUrlAttribute(): ?string
     {
@@ -28,5 +35,4 @@ class Dosen extends Model
             ? Storage::disk('public')->url($this->foto)
             : null;
     }
-
 }
