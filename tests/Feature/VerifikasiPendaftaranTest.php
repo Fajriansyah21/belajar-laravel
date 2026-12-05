@@ -90,4 +90,64 @@ class VerifikasiPendaftaranTest extends TestCase
         $this->get(route('pendaftaran.index'))->assertRedirect(route('login'));
         $this->get(route('pendaftaran.show',$item))->assertRedirect(route('login'));
     }
+    public function test_status_filter_only_shows_matching_applications(): void
+    {
+        $admin = $this->admin();
+        $waiting = $this->pendaftar();
+        $otherUser = User::factory()->create();
+        $kelas = Kelas::first();
+        $approved = $this->pendaftar([
+            'user_id' => $otherUser->id,
+            'nomor_pendaftaran' => 'PMB-2026-APPROVED',
+            'nik' => '3201010101010003',
+            'status' => 'disetujui',
+        ]);
+
+        $this->actingAs($admin)->get(route('pendaftaran.index', ['status' => 'menunggu']))
+            ->assertOk()->assertSee($waiting->nomor_pendaftaran)->assertDontSee($approved->nomor_pendaftaran);
+    }
+
+    public function test_application_cannot_be_approved_twice(): void
+    {
+        $admin = $this->admin();
+        $item = $this->pendaftar();
+
+        $this->actingAs($admin)->post(route('pendaftaran.setujui', $item))->assertRedirect();
+        $this->actingAs($admin)->post(route('pendaftaran.setujui', $item))->assertSessionHasErrors('verifikasi');
+        $this->assertDatabaseCount('mahasiswa', 1);
+    }
+
+    public function test_application_without_class_cannot_be_approved(): void
+    {
+        $admin = $this->admin();
+        $item = $this->pendaftar(['kelas_id' => null]);
+
+        $this->actingAs($admin)->post(route('pendaftaran.setujui', $item))->assertSessionHasErrors('verifikasi');
+        $this->assertDatabaseHas('pendaftaran_mahasiswa', ['id' => $item->id, 'status' => 'menunggu']);
+        $this->assertDatabaseCount('mahasiswa', 0);
+    }
+
+    public function test_rejection_reason_cannot_exceed_500_characters(): void
+    {
+        $admin = $this->admin();
+        $item = $this->pendaftar();
+
+        $this->actingAs($admin)->post(route('pendaftaran.tolak', $item), [
+            'catatan_verifikasi' => str_repeat('x', 501),
+        ])->assertSessionHasErrors('catatan_verifikasi');
+        $this->assertDatabaseHas('pendaftaran_mahasiswa', ['id' => $item->id, 'status' => 'menunggu']);
+    }
+
+    public function test_approved_application_cannot_be_rejected_afterward(): void
+    {
+        $admin = $this->admin();
+        $item = $this->pendaftar();
+
+        $this->actingAs($admin)->post(route('pendaftaran.setujui', $item))->assertRedirect();
+        $this->actingAs($admin)->post(route('pendaftaran.tolak', $item), [
+            'catatan_verifikasi' => 'Tidak jadi diterima',
+        ])->assertSessionHasErrors('verifikasi');
+        $this->assertDatabaseHas('pendaftaran_mahasiswa', ['id' => $item->id, 'status' => 'disetujui']);
+    }
+
 }
