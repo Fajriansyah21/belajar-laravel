@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Krs;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Response;
 use App\Models\MataKuliah;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -166,4 +168,31 @@ class KrsController extends Controller
             ->where('semester', config('krs.semester'))
             ->exists();
     }
+
+    public function cetak(Request $request): Response|RedirectResponse
+    {
+        $tahunAkademik = config('krs.tahun_akademik');
+        $semester = config('krs.semester');
+        $items = Krs::with('mataKuliah')
+            ->where('user_id', $request->user()->id)
+            ->where('tahun_akademik', $tahunAkademik)
+            ->where('semester', $semester)
+            ->orderBy('id')
+            ->get();
+
+        if ($items->isEmpty()) {
+            return back()->with('error', 'Belum ada KRS tersimpan untuk dicetak.');
+        }
+
+        return Pdf::loadView('exports.krs', [
+            'user' => $request->user(),
+            'items' => $items,
+            'tahunAkademik' => $tahunAkademik,
+            'semester' => $semester,
+            'totalSks' => (int) $items->sum(fn (Krs $item) => $item->mataKuliah->sks),
+            'printedAt' => now()->timezone('Asia/Jakarta'),
+        ])->setPaper('a4', 'portrait')
+            ->download('krs-'.$request->user()->id.'-'.$semester.'.pdf');
+    }
+
 }

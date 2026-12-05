@@ -32,6 +32,10 @@
         <p class="error">{{ session('error') }}</p>
     @endif
 
+    @if ($tersimpan->isNotEmpty())
+        <p><a href="{{ route('krs.cetak') }}" class="btn">Cetak KRS (PDF)</a></p>
+    @endif
+
     <p class="info">
         Tahun akademik <strong>{{ $tahunAkademik }}</strong> &middot;
         Semester <strong>{{ $semester }}</strong> &middot;

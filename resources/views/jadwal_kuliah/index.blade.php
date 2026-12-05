@@ -21,6 +21,11 @@
                 + Tambah Jadwal Kuliah
             </a>
         @endcan
+    
+        @role('admin')
+            <a href="{{ route('jadwal-kuliah.export-pdf') }}" class="btn">Export PDF</a>
+            <a href="{{ route('jadwal-kuliah.export-excel') }}" class="btn">Export Excel</a>
+        @endrole
     </div>
 
     @if (session('success'))

@@ -38,14 +38,19 @@
         </p>
 
         <p>
+            <label for="kode_nim">Kode NIM (maksimal 2 karakter)</label><br>
+            <input type="text" id="kode_nim" name="kode_nim" value="{{ old('kode_nim') }}" maxlength="2" required>
+        </p>
+
+        <p>
             <label for="angkatan">Angkatan</label><br>
             <input
                 type="number"
                 id="angkatan"
                 name="angkatan"
                 value="{{ old('angkatan') }}"
-                min="10"
-                max="30"
+                min="1900"
+                max="2200"
                 required
             >
         </p>
