@@ -8,7 +8,7 @@
 @php($fields = [
 1 => [['nama_lengkap','Nama lengkap','text'],['nik','NIK','text'],['tempat_lahir','Tempat lahir','text'],['tanggal_lahir','Tanggal lahir','date'],['jenis_kelamin','Jenis kelamin','select']],
 2 => [['agama','Agama','text'],['kewarganegaraan','Kewarganegaraan','select'],['negara_asal','Negara asal (untuk WNA)','text'],['no_hp','Nomor HP','text'],['alamat','Alamat','textarea'],['kode_pos','Kode pos','text']],
-3 => [['asal_sekolah','Asal sekolah','text'],['jurusan_sekolah','Jurusan sekolah','text'],['tahun_lulus','Tahun lulus','number'],['nilai_rata_rata','Nilai rata-rata','number'],['program_studi','Program studi','text'],['jenjang','Jenjang','select']],
+3 => [['asal_sekolah','Asal sekolah','text'],['jurusan_sekolah','Jurusan sekolah','text'],['tahun_lulus','Tahun lulus','number'],['nilai_rata_rata','Nilai rata-rata','number'],['program_studi','Program studi','text'],['jenjang','Jenjang','select'],['kelas_id','Kelas tujuan','select']],
 4 => [['minat','Minat / bidang yang diminati (pisahkan dengan koma)','text'],['sumber_informasi','Sumber informasi','text'],['prestasi','Prestasi','textarea'],['catatan','Catatan tambahan','textarea'],['foto','Foto pendaftar','file'],['berkas','Berkas pendukung (PDF/JPG/PNG)','file'],['email','Email akun','email'],['password','Password (minimal 8 karakter)','password'],['password_confirmation','Konfirmasi password','password']]
 ])
 @foreach($fields[$step] as [$name,$label,$type])
@@ -16,7 +16,8 @@
 @if($type === 'select')
 <select id="{{ $name }}" name="{{ $name }}" {{ in_array($name,['jenis_kelamin','kewarganegaraan','jenjang']) ? 'required' : '' }}>
 <option value="">Pilih</option>
-@foreach(match($name){'jenis_kelamin'=>config('pendaftaran.jenis_kelamin'),'kewarganegaraan'=>config('pendaftaran.kewarganegaraan'),'jenjang'=>config('pendaftaran.jenjang'),'program_studi'=>config('pendaftaran.program_studi'),default=>[]} as $option)<option value="{{ $option }}" @selected(old($name,$data[$name]??'')===$option)>{{ $option }}</option>@endforeach
+@foreach(match($name){'jenis_kelamin'=>config('pendaftaran.jenis_kelamin'),'kewarganegaraan'=>config('pendaftaran.kewarganegaraan'),'jenjang'=>config('pendaftaran.jenjang'),default=>[]} as $option)<option value="{{ $option }}" @selected(old($name,$data[$name]??'')===$option)>{{ $option }}</option>@endforeach
+@if($name==='kelas_id')@foreach($kelas as $item)<option value="{{ $item->id }}" @selected(old($name,$data[$name]??'')==$item->id)>{{ $item->nama_kelas }} ({{ $item->angkatan }})</option>@endforeach @endif
 </select>
 @elseif($type === 'textarea')
 <textarea id="{{ $name }}" name="{{ $name }}">{{ old($name,$data[$name]??'') }}</textarea>
