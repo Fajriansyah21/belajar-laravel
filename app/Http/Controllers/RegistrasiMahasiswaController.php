@@ -18,7 +18,7 @@ class RegistrasiMahasiswaController extends Controller
     private const FIELDS = [
         1 => ['nama_lengkap', 'nik', 'tempat_lahir', 'tanggal_lahir', 'jenis_kelamin'],
         2 => ['agama', 'kewarganegaraan', 'negara_asal', 'no_hp', 'alamat', 'kode_pos'],
-        3 => ['asal_sekolah', 'jurusan_sekolah', 'tahun_lulus', 'nilai_rata_rata', 'program_studi', 'jenjang'],
+        3 => ['asal_sekolah', 'jurusan_sekolah', 'tahun_lulus', 'nilai_rata_rata', 'program_studi', 'jenjang', 'kelas_id'],
         4 => ['minat', 'sumber_informasi', 'prestasi', 'catatan', 'foto', 'berkas', 'email', 'password', 'password_confirmation'],
     ];
 
@@ -71,6 +71,7 @@ class RegistrasiMahasiswaController extends Controller
                 'tahun_lulus' => ['required', 'integer', 'min:1990', 'max:'.(now()->year + 1)],
                 'nilai_rata_rata' => ['nullable', 'numeric', 'between:0,100'],
                 'program_studi' => ['required', 'string', 'max:100'],
+                'kelas_id' => ['required', 'exists:kelas,id'],
                 'jenjang' => ['required', Rule::in(config('pendaftaran.jenjang'))],
             ],
             default => [
@@ -128,8 +129,9 @@ class RegistrasiMahasiswaController extends Controller
         }
 
         session()->forget('registrasi_mahasiswa');
-        session(['registrasi_sukses' => ['nomor' => 'PMB-'.now()->format('Y'), 'email' => $validated['email']]]);
-        return redirect()->route('registrasi.sukses')->with('nomor_pendaftaran', PendaftaranMahasiswa::latest('id')->value('nomor_pendaftaran'));
+        $nomor = PendaftaranMahasiswa::where('user_id', $user->id)->value('nomor_pendaftaran');
+        session(['registrasi_sukses' => ['nomor' => $nomor, 'email' => $validated['email']]]);
+        return redirect()->route('registrasi.sukses');
     }
 
     public function sukses(): View|RedirectResponse
