@@ -34,6 +34,7 @@
             <tr>
                 <th>No</th>
                 <th>Nama Kelas</th>
+                <th>Kode NIM</th>
                 <th>Angkatan</th>
                 <th>Jurusan</th>
                 <th>Action</th>
@@ -45,6 +46,7 @@
                 <tr>
                     <td>{{ $loop->iteration }}</td>
                     <td>{{ $k->nama_kelas }}</td>
+                    <td>{{ $k->kode_nim }}</td>
                     <td>{{ $k->angkatan }}</td>
                     <td>{{ $k->jurusan }}</td>
 
@@ -71,7 +73,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="5">Belum ada data kelas.</td>
+                    <td colspan="6">Belum ada data kelas.</td>
                 </tr>
             @endforelse
         </tbody>
