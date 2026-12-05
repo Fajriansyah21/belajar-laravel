@@ -1,0 +1,79 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Kelas;
+use App\Models\Mahasiswa;
+use App\Models\PendaftaranMahasiswa;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class VerifikasiPendaftaranTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function admin(): User
+    {
+        $user = User::factory()->create();
+        $user->assignRole('admin');
+        $user->givePermissionTo('menu-pendaftaran');
+        return $user;
+    }
+
+    private function pendaftar(array $overrides = []): PendaftaranMahasiswa
+    {
+        $user = User::factory()->create();
+        $kelas = Kelas::create(['nama_kelas'=>'ase11','kode_nim'=>'1','angkatan'=>2026,'jurusan'=>'Informatika']);
+        return PendaftaranMahasiswa::create(array_merge([
+            'user_id'=>$user->id,'kelas_id'=>$kelas->id,'nomor_pendaftaran'=>'PMB-2026-ABC12345',
+            'nama_lengkap'=>'Budi Santoso','nik'=>'3201010101010001','tempat_lahir'=>'Bandung',
+            'tanggal_lahir'=>'2005-01-01','jenis_kelamin'=>'Laki-laki','no_hp'=>'08123456789',
+            'alamat'=>'Bandung','asal_sekolah'=>'SMA Negeri 1','tahun_lulus'=>2024,
+            'program_studi'=>'Application Software Engineering','jenjang'=>'D3','status'=>'menunggu',
+        ],$overrides));
+    }
+
+    public function test_admin_can_view_registration_list_and_detail(): void
+    {
+        $admin=$this->admin(); $item=$this->pendaftar();
+        $this->actingAs($admin)->get(route('pendaftaran.index'))->assertOk()->assertSee($item->nomor_pendaftaran);
+        $this->actingAs($admin)->get(route('pendaftaran.show',$item))->assertOk()->assertSee('Budi Santoso');
+    }
+
+    public function test_admin_can_approve_and_student_record_is_created_with_generated_nim(): void
+    {
+        $admin=$this->admin(); $item=$this->pendaftar();
+        $this->actingAs($admin)->post(route('pendaftaran.setujui',$item),['catatan_verifikasi'=>'Dokumen lengkap'])->assertRedirect();
+        $this->assertDatabaseHas('mahasiswa',['nim'=>'20261001','nama'=>'Budi Santoso','kelas_id'=>$item->kelas_id]);
+        $this->assertDatabaseHas('pendaftaran_mahasiswa',['id'=>$item->id,'status'=>'disetujui','diverifikasi_oleh'=>$admin->id]);
+    }
+
+    public function test_admin_must_provide_reason_to_reject(): void
+    {
+        $admin=$this->admin(); $item=$this->pendaftar();
+        $this->actingAs($admin)->post(route('pendaftaran.tolak',$item),[])->assertSessionHasErrors('catatan_verifikasi');
+        $this->assertDatabaseHas('pendaftaran_mahasiswa',['id'=>$item->id,'status'=>'menunggu']);
+    }
+
+    public function test_admin_can_reject_with_reason(): void
+    {
+        $admin=$this->admin(); $item=$this->pendaftar();
+        $this->actingAs($admin)->post(route('pendaftaran.tolak',$item),['catatan_verifikasi'=>'Berkas tidak terbaca'])->assertRedirect();
+        $this->assertDatabaseHas('pendaftaran_mahasiswa',['id'=>$item->id,'status'=>'ditolak','catatan_verifikasi'=>'Berkas tidak terbaca']);
+    }
+
+    public function test_student_cannot_access_registration_verification(): void
+    {
+        $student=User::factory()->create(); $student->assignRole('mahasiswa'); $item=$this->pendaftar();
+        $this->actingAs($student)->get(route('pendaftaran.index'))->assertForbidden();
+        $this->actingAs($student)->get(route('pendaftaran.show',$item))->assertForbidden();
+    }
+
+    public function test_guest_is_redirected_to_login(): void
+    {
+        $item=$this->pendaftar();
+        $this->get(route('pendaftaran.index'))->assertRedirect(route('login'));
+        $this->get(route('pendaftaran.show',$item))->assertRedirect(route('login'));
+    }
+}
