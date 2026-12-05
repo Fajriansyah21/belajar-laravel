@@ -30,6 +30,7 @@ class RolePermissionSeeder extends Seeder
             'menu-ruangan',
             'menu-kelas',
             'menu-jadwal-kuliah',
+            'menu-krs',
         ];
 
         // Daftar resource dan aksi CRUD khusus setiap menu.
@@ -90,6 +91,7 @@ class RolePermissionSeeder extends Seeder
             'lihat-data',
             'menu-jadwal-kuliah',
             'jadwal-kuliah.view',
+            'menu-krs',
         ]);
 
         // Membuat akun admin demo jika belum tersedia.
