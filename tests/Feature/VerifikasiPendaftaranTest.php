@@ -78,6 +78,12 @@ class VerifikasiPendaftaranTest extends TestCase
         $this->actingAs($student)->get(route('pendaftaran.show',$item))->assertForbidden();
     }
 
+    public function test_registration_form_starts_at_first_step(): void
+    {
+        $this->get(route('registrasi.start'))->assertRedirect(route('registrasi.step', 1));
+        $this->get(route('registrasi.step', 1))->assertOk()->assertSee('Pendaftaran Mahasiswa Baru');
+    }
+
     public function test_guest_is_redirected_to_login(): void
     {
         $item=$this->pendaftar();
