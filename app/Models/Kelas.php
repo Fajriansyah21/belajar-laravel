@@ -11,27 +11,10 @@ class Kelas extends Model
     use HasFactory;
 
     protected $table = 'kelas';
+    protected $fillable = ['nama_kelas', 'kode_nim', 'angkatan', 'jurusan'];
 
-    protected $fillable = [
-        'nama_kelas',
-        'angkatan',
-        'jurusan',
-    ];
+    protected function casts(): array { return ['angkatan' => 'integer']; }
 
-    protected function casts(): array
-    {
-        return [
-            'angkatan' => 'integer',
-        ];
-    }
-
-    public function mahasiswa(): HasMany
-    {
-        return $this->hasMany(Mahasiswa::class);
-    }
-
-    public function jadwalKuliah(): HasMany
-    {
-        return $this->hasMany(JadwalKuliah::class);
-    }
+    public function mahasiswa(): HasMany { return $this->hasMany(Mahasiswa::class); }
+    public function jadwalKuliah(): HasMany { return $this->hasMany(JadwalKuliah::class); }
 }
