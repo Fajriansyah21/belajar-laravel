@@ -38,6 +38,11 @@
         </p>
 
         <p>
+            <label for="kode_nim">Kode NIM (1 karakter)</label><br>
+            <input type="text" id="kode_nim" name="kode_nim" value="{{ old('kode_nim') }}" maxlength="1" required>
+        </p>
+
+        <p>
             <label for="angkatan">Angkatan</label><br>
             <input
                 type="number"
