@@ -33,7 +33,7 @@ class KelasController extends Controller
             ],
             'angkatan' => ['required', 'integer', 'min:1900', 'max:2200'],
             'jurusan' => ['required', 'string', 'max:100'],
-            'kode_nim' => ['required', 'string', 'size:1'],
+            'kode_nim' => ['required', 'string', 'max:2'],
         ]);
 
         Kelas::create($validated);
@@ -59,6 +59,7 @@ class KelasController extends Controller
             ],
             'angkatan' => ['required', 'integer', 'min:1900', 'max:2200'],
             'jurusan' => ['required', 'string', 'max:100'],
+            'kode_nim' => ['required', 'string', 'max:2'],
         ]);
 
         $kls->update($validated);
