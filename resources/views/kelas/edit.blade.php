@@ -50,8 +50,8 @@
                 id="angkatan"
                 name="angkatan"
                 value="{{ old('angkatan', $kls->angkatan) }}"
-                min="10"
-                max="20"
+                min="1900"
+                max="2200"
                 required
             >
         </p>
