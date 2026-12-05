@@ -80,6 +80,7 @@
             </div>
             <button type="submit">Masuk</button>
         </form>
+        <p style="text-align:center;margin-top:18px">Belum punya akun? <a href="{{ route('registrasi.start') }}">Daftar mahasiswa baru</a></p>
     </div>
 </body>
 
