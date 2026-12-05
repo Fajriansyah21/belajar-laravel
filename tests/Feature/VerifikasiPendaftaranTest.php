@@ -32,7 +32,7 @@ class VerifikasiPendaftaranTest extends TestCase
     private function pendaftar(array $overrides = []): PendaftaranMahasiswa
     {
         $user = User::factory()->create();
-        $kelas = Kelas::create(['nama_kelas'=>'ase11','kode_nim'=>'1','angkatan'=>2026,'jurusan'=>'Informatika']);
+        $kelas = Kelas::firstOrCreate(['nama_kelas'=>'ase11'], ['kode_nim'=>'1','angkatan'=>2026,'jurusan'=>'Informatika']);
         return PendaftaranMahasiswa::create(array_merge([
             'user_id'=>$user->id,'kelas_id'=>$kelas->id,'nomor_pendaftaran'=>'PMB-2026-ABC12345',
             'nama_lengkap'=>'Budi Santoso','nik'=>'3201010101010001','tempat_lahir'=>'Bandung',
