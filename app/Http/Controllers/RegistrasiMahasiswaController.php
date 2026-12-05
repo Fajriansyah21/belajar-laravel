@@ -75,8 +75,7 @@ class RegistrasiMahasiswaController extends Controller
                 'jenjang' => ['required', Rule::in(config('pendaftaran.jenjang'))],
             ],
             default => [
-                'minat' => ['nullable', 'array'],
-                'minat.*' => ['string', 'max:80'],
+                'minat' => ['nullable', 'string', 'max:500'],
                 'sumber_informasi' => ['nullable', 'string', 'max:100'],
                 'prestasi' => ['nullable', 'string', 'max:2000'],
                 'catatan' => ['nullable', 'string', 'max:2000'],
@@ -104,6 +103,9 @@ class RegistrasiMahasiswaController extends Controller
 
         foreach (['foto', 'berkas'] as $file) {
             if ($request->hasFile($file)) $draft[$file] = $request->file($file)->store('pendaftaran', 'public');
+        }
+        if (!empty($draft['minat']) && is_string($draft['minat'])) {
+            $draft['minat'] = array_values(array_filter(array_map('trim', explode(',', $draft['minat']))));
         }
 
         $user = null;
