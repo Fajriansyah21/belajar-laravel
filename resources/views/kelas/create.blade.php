@@ -49,8 +49,8 @@
                 id="angkatan"
                 name="angkatan"
                 value="{{ old('angkatan') }}"
-                min="10"
-                max="30"
+                min="1900"
+                max="2200"
                 required
             >
         </p>
