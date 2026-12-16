@@ -13,6 +13,7 @@ use App\Http\Controllers\RuanganController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\RegistrasiMahasiswaController;
 use App\Http\Controllers\VerifikasiPendaftaranController;
+use App\Http\Controllers\VerifikasiKrsController;
 
 Route::get('/', fn () => redirect()->route('login'));
 
@@ -79,11 +80,14 @@ Route::middleware('auth')->group(function () {
         Route::resource('jadwal-kuliah', JadwalKuliahController::class)->only(['edit', 'update'])->middleware('permission:jadwal-kuliah.edit');
         Route::resource('jadwal-kuliah', JadwalKuliahController::class)->only(['destroy'])->middleware('permission:jadwal-kuliah.delete');
     });
+
     Route::middleware('permission:menu-krs')->group(function () {
         Route::get('krs', [KrsController::class, 'index'])->name('krs.index');
-        Route::post('krs', [KrsController::class, 'store'])->name('krs.store');
         Route::get('krs/cetak', [KrsController::class, 'cetak'])->name('krs.cetak');
+        Route::post('krs', [KrsController::class, 'store'])->name('krs.store');
         Route::delete('krs', [KrsController::class, 'clear'])->name('krs.clear');
+        Route::post('krs/ajukan-ulang', [KrsController::class, 'ajukanUlang'])->name('krs.ajukan-ulang');
+        Route::delete('krs/tersimpan/{krs}', [KrsController::class, 'destroy'])->name('krs.destroy');
         Route::post('krs/{mataKuliah}', [KrsController::class, 'add'])->name('krs.add');
         Route::delete('krs/{mataKuliah}', [KrsController::class, 'remove'])->name('krs.remove');
     });
@@ -98,5 +102,12 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin')->group(function () {
         Route::resource('role', RoleController::class)->except('show');
         Route::resource('pengguna', UserController::class)->except('show');
+
+        Route::middleware('permission:menu-verifikasi-krs')->group(function () {
+            Route::get('krs/verifikasi', [VerifikasiKrsController::class, 'index'])->name('krs.verifikasi.index');
+            Route::get('krs/verifikasi/{user}', [VerifikasiKrsController::class, 'show'])->name('krs.verifikasi.show');
+            Route::post('krs/verifikasi/{user}/setujui', [VerifikasiKrsController::class, 'setujui'])->name('krs.verifikasi.setujui');
+            Route::post('krs/verifikasi/{user}/tolak', [VerifikasiKrsController::class, 'tolak'])->name('krs.verifikasi.tolak');
+        });
     });
 });
