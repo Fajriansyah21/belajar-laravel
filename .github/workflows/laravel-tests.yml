@@ -2,9 +2,9 @@ name: Laravel Tests
 
 on:
   push:
-    branches: [pertemuan12]
+    branches: [main, fitur-approval-krs]
   pull_request:
-    branches: [fitur-export-pdf-excel]
+    branches: [main]
 
 jobs:
   tests:
