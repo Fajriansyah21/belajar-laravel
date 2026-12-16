@@ -27,3 +27,31 @@ Jalankan `php artisan db:seed --class=MahasiswaPerKelasSeeder` untuk menyelarask
 Jalankan `php artisan test`. Workflow GitHub Actions disiapkan untuk menjalankan suite pada push branch ini dan pull request menuju `fitur-export-pdf-excel`.
 
 > Catatan: pengujian otomatis belum dieksekusi dari lingkungan pengembangan ini. Hasil final harus dikonfirmasi melalui GitHub Actions dan pengujian lokal setelah migration dijalankan.
+
+
+## Approval KRS oleh Admin
+
+Branch implementasi: `fitur-approval-krs`
+
+### Alur status
+- Mahasiswa menyimpan KRS: status awal `menunggu`.
+- Admin dapat menyetujui atau menolak KRS periode aktif.
+- Penolakan wajib menyertakan alasan maksimal 500 karakter.
+- Persetujuan mengunci perubahan KRS.
+- Mahasiswa dapat menghapus/menambah mata kuliah dan mengajukan ulang setelah penolakan.
+
+### Metadata verifikasi
+Tabel `krs` menyimpan `status`, `catatan_verifikasi`, `diverifikasi_oleh`, dan `diverifikasi_pada`. Keputusan admin memperbarui seluruh baris KRS untuk mahasiswa dan periode yang sama dalam transaksi database.
+
+### Akses
+Menu `Verifikasi KRS` hanya diberikan kepada role admin melalui permission `menu-verifikasi-krs`. Endpoint verifikasi memakai middleware role dan permission.
+
+### Perintah
+```bash
+php artisan migrate
+php artisan db:seed --class=RolePermissionSeeder
+php artisan permission:cache-reset
+php artisan route:list --path=krs -v
+php artisan test --filter=VerifikasiKrsTest
+php artisan test
+```
